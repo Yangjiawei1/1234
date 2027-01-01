@@ -409,7 +409,8 @@ EXTREME: [
 "网购一套全身捆绑装备，到货当晚绑好接受道具刺激五分钟安全词除外。",
 "买一款电击或滴蜡套装，今晚低档试用，主人控制强度安全词除外。"
 ]
-};>document.getElementById(id);let level="SOFT",player=0,current="",rounds=0,done=0,skipped=0,history=[],custom=JSON.parse(localStorage.getItem("sl_custom")||"[]");
+};
+const $ = id => document.getElementById(id);let level="SOFT",player=0,current="",rounds=0,done=0,skipped=0,history=[],custom=JSON.parse(localStorage.getItem("sl_custom")||"[]");
 const names={SOFT:"SOFT · 甜蜜暧昧",BOLD:"BOLD · 亲吻靠近",HARD:"HARD · 大胆亲密",EXTREME:"EXTREME · 私人挑战"};
 function save(){localStorage.setItem("sl_custom",JSON.stringify(custom));}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
@@ -419,7 +420,7 @@ function next(){let p=pool();if(!p.length){toast("这个等级还没有题目");
 function renderHistory(){$("historyCount").textContent=history.length+" 条记录";$("history").innerHTML=history.length?history.map(x=>`<div class="item"><span>${x.text}</span><small style="color:#c99bd8">${x.level}</small></div>`).join(""):'<div class="muted">完成第一轮挑战后，这里会显示最近记录。</div>'}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
 function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.nav===v))}
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));document.querySelectorAllta-na("[dav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
 $("pA").onclick=()=>{player=0;renderStats()};$("pB").onclick=()=>{player=1;renderStats()};
 $("draw").onclick=next;$("done").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}done++;player=1-player;renderStats();toast("已完成，轮到另一位啦 💜");current="";$("task").textContent="完成得很棒！轮到另一位玩家抽取。"};
 $("skip").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}skipped++;player=1-player;renderStats();current="";$("task").textContent="已跳过。没有压力，换一张更合适的挑战吧。";toast("已跳过，尊重彼此感受。")};
