@@ -415,7 +415,7 @@ const names={SOFT:"SOFT · 甜蜜暧昧",BOLD:"BOLD · 亲吻靠近",HARD:"HARD 
 function save(){localStorage.setItem("sl_custom",JSON.stringify(custom));}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function renderStats(){$("roundCount").textContent=rounds;$("doneCount").textContent=done;$("skipCount").textContent=skipped;$("pA").classList.toggle("active",player===0);$("pB").classList.toggle("active",player===1)}
-function pool(){return [...bank[level],...custom.filter(x=>x.level===level).map(x=>x.text)]}
+function pool(){let p=[...bank[level],...custom.filter(x=>x.level===level).map(x=>x.text)];if(player===0)p=p.filter(x=>!/(乳夹|主人)/.test(x));return p}
 function next(){let p=pool();if(!p.length){toast("这个等级还没有题目");return}let options=p.filter(x=>x!==current);current=(options.length?options:p)[Math.floor(Math.random()*(options.length||p.length))];rounds++;$("task").textContent=current;$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");history.unshift({text:current,level});history=history.slice(0,5);renderHistory();renderStats()}
 function renderHistory(){$("historyCount").textContent=history.length+" 条记录";$("history").innerHTML=history.length?history.map(x=>`<div class="item"><span>${x.text}</span><small style="color:#c99bd8">${x.level}</small></div>`).join(""):'<div class="muted">完成第一轮挑战后，这里会显示最近记录。</div>'}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
