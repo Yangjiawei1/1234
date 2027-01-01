@@ -46,7 +46,7 @@ footer{text-align:center;color:#8f7b9f;font-size:10px;margin:20px 0 5px}
 <section class="view active" id="play">
  <div class="section"><h2>当前玩家</h2><span class="hint">轮流完成 · 可以随时跳过</span></div>
  <div class="playerrow"><button class="player active" id="pA">玩家A · 男生</button><button class="player" id="pB">玩家B · 女生</button></div>
- <div class="card"><div class="cardtop"><span id="cardLevel">SOFT · 甜蜜暧昧</span><span><span id="challengeSuitability" class="suitability">双方适用</span> <span id="cardNo">CHALLENGE 01</span></span></div><div class="task" id="task">点击「抽取挑战」，开启今晚的专属互动。</div><span class="card-clock" id="challengeTimerDisplay"></span></div>
+ <div class="card"><div class="cardtop"><span id="cardLevel">SOFT · 甜蜜暧昧</span><span id="cardNo">CHALLENGE 01</span></div><div class="task" id="task">点击「抽取挑战」，开启今晚的专属互动。</div><span class="card-clock" id="challengeTimerDisplay"></span></div>
  <div class="actions"><button class="btn" id="draw">✦ 抽取</button><button class="btn secondary" id="challengeTimerStart">开始计时</button><button class="btn secondary" id="done">完成 ✓</button></div>
  <button class="btn secondary full" id="skip">跳过这题 → 换下一题</button>
  <div class="panel">
@@ -433,7 +433,7 @@ function renderStats(){$("roundCount").textContent=rounds;$("doneCount").textCon
 function challengeSuitability(t){const male=/(阴茎|龟头|睾丸|男方|男生|男性)/.test(t);const female=/(阴蒂|阴道|阴唇|女方|女生|女性)/.test(t);if(male&&female)return "both";if(male)return "male";if(female)return "female";return "both"}
 function suitabilityLabel(t){const s=challengeSuitability(t);return s==="male"?"男生适用":s==="female"?"女生适用":"双方适用"}
 function pool(){return [...bank[level]].filter(x=>!usedChallenges.has(x)).filter(x=>{const s=challengeSuitability(x);return s==="both"||(player===0&&s==="male")||(player===1&&s==="female")})}
-function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;$("challengeSuitability").textContent=suitabilityLabel(current);prepareChallengeTimer(current);$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
+function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;prepareChallengeTimer(current);$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
 function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.nav===v))}
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
