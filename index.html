@@ -430,14 +430,15 @@ function toggleChallengeTimer(){if(!challengeTimerReady){toast("这道题没有�
 
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function renderStats(){$("roundCount").textContent=rounds;$("doneCount").textContent=done;$("skipCount").textContent=skipped;$("pA").classList.toggle("active",player===0);$("pB").classList.toggle("active",player===1)}
-function challengeSuitability(t){const male=/(阴茎|龟头|睾丸|男方|男生|男性)/.test(t);const female=/(阴蒂|阴道|阴唇|女方|女生|女性)/.test(t);if(male&&female)return "both";if(male)return "male";if(female)return "female";return "both"}
-function suitabilityLabel(t){const s=challengeSuitability(t);return s==="male"?"男生适用":s==="female"?"女生适用":"双方适用"}
-function pool(){const eligible=[...bank[level]].filter(x=>!usedChallenges.has(x)).filter(x=>{const s=challengeSuitability(x);return s==="both"||(player===0&&s==="male")||(player===1&&s==="female")});if(player!==1)return eligible;return eligible.flatMap(x=>/(称呼对方主人|叫男方主人|必须叫.*主人)/.test(x)||/(剃阴毛|刮阴毛|剃完阴毛)/.test(x)?[x,x,x,x]:[x])}
+function challengeSuitability(t){const male=/(阴茎|龟头|睾丸|男方|男生|男性)/.test(t);const female=/(阴蒂|阴道|阴唇|女方|女生|女性)/.test(t);if(male&&female)return "both";if(female)return "female";if(male)return "male";return "both"}
+function isPriorityForPlayerB(t){return /(称呼对方主人|叫男方主人|必须叫.*主人|每句话.*主人|说谢谢主人|主人.*称呼)/.test(t)||/(剃.*阴毛|刮.*阴毛)/.test(t)}
+function pool(){const eligible=[...bank[level]].filter(x=>!usedChallenges.has(x)).filter(x=>{const s=challengeSuitability(x);return s==="both"||(player===0&&s==="male")||(player===1&&s==="female")});if(player!==1)return eligible;return eligible.flatMap(x=>isPriorityForPlayerB(x)?[x,x,x,x]:[x])}
 function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;prepareChallengeTimer(current);$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
 function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.nav===v))}
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
-$("pA").onclick=()=>{player=0;renderStats()};$("pB").onclick=()=>{player=1;renderStats()};
+function selectPlayer(nextPlayer){if(player===nextPlayer)return;player=nextPlayer;current="";stopChallengeTimer();challengeTimerReady=false;challengeRemaining=0;renderChallengeTimer();$("task").textContent=player===0?"已切换到玩家A，点击抽取开始。":"已切换到玩家B，点击抽取开始。";$("cardNo").textContent="READY";renderStats()}
+$("pA").onclick=()=>selectPlayer(0);$("pB").onclick=()=>selectPlayer(1);
 $("draw").onclick=next;$("challengeTimerStart").onclick=toggleChallengeTimer;$("done").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}done++;stopChallengeTimer();player=1-player;renderStats();toast("已完成，轮到另一位啦 💜");current="";$("task").textContent="完成得很棒！轮到另一位玩家抽取。"};
 $("skip").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}skipped++;stopChallengeTimer();player=1-player;renderStats();current="";$("task").textContent="已跳过。没有压力，换一张更合适的挑战吧。";toast("已跳过，尊重彼此感受。")};
 $("reset").onclick=()=>{if(confirm("重置本轮统计和挑战进度？")){rounds=done=skipped=0;current="";usedChallenges.clear();player=0;stopTimer();sessionStarted=false;remainingSeconds=sessionMinutes*60;$("timerStatus").textContent="尚未开始";$("startSession").textContent="开始本轮";renderTimer();$("task").textContent="点击「抽取挑战」，开启今晚的专属互动。";renderStats();toast("本轮已重置")}};
