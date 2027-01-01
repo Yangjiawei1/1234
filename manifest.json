@@ -1,0 +1,17 @@
+{
+  "name": "Secret Love · 私密情侣空间",
+  "short_name": "Secret Love",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10091b",
+  "theme_color": "#160d25",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
