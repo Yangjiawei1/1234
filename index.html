@@ -408,7 +408,7 @@ EXTREME: [
 "买一款电击或滴蜡套装，今晚低档试用，主人控制强度，试用5分钟，限时5分钟下单。"
 ]
 };
-const $ = id => document.getElementById(id);let level="SOFT",player=0,current="",rounds=0,done=0,skipped=0;
+const $ = id => document.getElementById(id);let level="SOFT",player=0,current="",rounds=0,done=0,skipped=0;const usedChallenges=new Set();
 const names={SOFT:"SOFT · 甜蜜暧昧",BOLD:"BOLD · 亲吻靠近",HARD:"HARD · 大胆亲密",EXTREME:"EXTREME · 私人挑战"};
 let sessionMinutes=10,remainingSeconds=600,timerHandle=null,sessionStarted=false;
 function formatTime(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
@@ -419,15 +419,15 @@ $("startSession").onclick=()=>{stopTimer();sessionStarted=true;remainingSeconds=
 
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function renderStats(){$("roundCount").textContent=rounds;$("doneCount").textContent=done;$("skipCount").textContent=skipped;$("pA").classList.toggle("active",player===0);$("pB").classList.toggle("active",player===1)}
-function pool(){let p=[...bank[level]];if(player===0)p=p.filter(x=>!/(乳夹|主人)/.test(x));return p}
-function next(){let p=pool();if(!p.length){toast("这个等级还没有题目");return}let options=p.filter(x=>x!==current);current=(options.length?options:p)[Math.floor(Math.random()*(options.length||p.length))];rounds++;$("task").textContent=current;$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
+function pool(){let p=[...bank[level]];if(player===0)p=p.filter(x=>!/(乳夹|主人)/.test(x));return p.filter(x=>!usedChallenges.has(x))}
+function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
 function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.nav===v))}
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
 $("pA").onclick=()=>{player=0;renderStats()};$("pB").onclick=()=>{player=1;renderStats()};
 $("draw").onclick=next;$("done").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}done++;player=1-player;renderStats();toast("已完成，轮到另一位啦 💜");current="";$("task").textContent="完成得很棒！轮到另一位玩家抽取。"};
 $("skip").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}skipped++;player=1-player;renderStats();current="";$("task").textContent="已跳过。没有压力，换一张更合适的挑战吧。";toast("已跳过，尊重彼此感受。")};
-$("reset").onclick=()=>{if(confirm("重置本轮统计和挑战进度？")){rounds=done=skipped=0;current="";player=0;stopTimer();sessionStarted=false;remainingSeconds=sessionMinutes*60;$("timerStatus").textContent="尚未开始";$("startSession").textContent="开始本轮";renderTimer();$("task").textContent="点击「抽取挑战」，开启今晚的专属互动。";renderStats();toast("本轮已重置")}};
+$("reset").onclick=()=>{if(confirm("重置本轮统计和挑战进度？")){rounds=done=skipped=0;current="";usedChallenges.clear();player=0;stopTimer();sessionStarted=false;remainingSeconds=sessionMinutes*60;$("timerStatus").textContent="尚未开始";$("startSession").textContent="开始本轮";renderTimer();$("task").textContent="点击「抽取挑战」，开启今晚的专属互动。";renderStats();toast("本轮已重置")}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderStats();renderTimer();
 </script>
