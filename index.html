@@ -44,6 +44,11 @@ footer{text-align:center;color:#8f7b9f;font-size:10px;margin:20px 0 5px}
  <button class="level" data-level="EXTREME">EXTREME<small>高阶 · 挑战</small></button>
 </div>
 <section class="view active" id="play">
+ <div class="section"><h2>当前玩家</h2><span class="hint">轮流完成 · 可以随时跳过</span></div>
+ <div class="playerrow"><button class="player active" id="pA">玩家 A · 你</button><button class="player" id="pB">玩家 B · 伴侣</button></div>
+ <div class="card"><div class="cardtop"><span id="cardLevel">SOFT · 甜蜜暧昧</span><span id="cardNo">CHALLENGE 01</span></div><div class="task" id="task">点击「抽取挑战」，开启今晚的专属互动。</div></div>
+ <div class="actions"><button class="btn" id="draw">✦ 抽取挑战</button><button class="btn secondary" id="done">完成 ✓</button></div>
+ <button class="btn secondary full" id="skip">跳过这题 → 换下一题</button>
  <div class="panel">
   <div class="section" style="margin:0 0 12px"><h2>游玩时长</h2><span class="hint">按你们的时间选择</span></div>
   <div class="duration-options">
@@ -55,11 +60,6 @@ footer{text-align:center;color:#8f7b9f;font-size:10px;margin:20px 0 5px}
   <div class="timer-row"><strong id="timerDisplay">10:00</strong><span id="timerStatus">尚未开始</span></div>
   <button class="btn full" id="startSession">开始本轮</button>
  </div>
- <div class="section"><h2>当前玩家</h2><span class="hint">轮流完成 · 可以随时跳过</span></div>
- <div class="playerrow"><button class="player active" id="pA">玩家 A · 你</button><button class="player" id="pB">玩家 B · 伴侣</button></div>
- <div class="card"><div class="cardtop"><span id="cardLevel">SOFT · 甜蜜暧昧</span><span id="cardNo">CHALLENGE 01</span></div><div class="task" id="task">点击「抽取挑战」，开启今晚的专属互动。</div></div>
- <div class="actions"><button class="btn" id="draw">✦ 抽取挑战</button><button class="btn secondary" id="done">完成 ✓</button></div>
- <button class="btn secondary full" id="skip">跳过这题 → 换下一题</button>
 </section>
 
 </div>
