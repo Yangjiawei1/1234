@@ -48,6 +48,14 @@ footer{text-align:center;color:#8f7b9f;font-size:10px;margin:20px 0 5px}
  <div class="playerrow"><button class="player active" id="pA">玩家 A · 你</button><button class="player" id="pB">玩家 B · 伴侣</button></div>
  <div class="card"><div class="cardtop"><span id="cardLevel">SOFT · 甜蜜暧昧</span><span id="cardNo">CHALLENGE 01</span></div><div class="task" id="task">点击「抽取挑战」，开启今晚的专属互动。</div></div>
  <div class="actions"><button class="btn" id="draw">✦ 抽取挑战</button><button class="btn secondary" id="done">完成 ✓</button></div>
+ <div class="panel challenge-clock">
+  <div class="section" style="margin:0 0 8px"><h2>本题倒计时</h2><span class="hint" id="challengeTimerStatus">抽题后自动识别时长</span></div>
+  <div class="timer-row"><strong id="challengeTimerDisplay">--:--</strong><span>按题目规定时间计时</span></div>
+  <div class="actions" style="margin-top:10px">
+   <button class="btn" id="challengeTimerStart">开始倒计时</button>
+   <button class="btn secondary" id="challengeTimerReset">重新计时</button>
+  </div>
+ </div>
  <button class="btn secondary full" id="skip">跳过这题 → 换下一题</button>
  <div class="panel">
   <div class="section" style="margin:0 0 12px"><h2>游玩时长</h2><span class="hint">按你们的时间选择</span></div>
@@ -417,16 +425,25 @@ function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null
 document.querySelectorAll("[data-duration]").forEach(b=>b.onclick=()=>{stopTimer();sessionMinutes=+b.dataset.duration;remainingSeconds=sessionMinutes*60;sessionStarted=false;document.querySelectorAll("[data-duration]").forEach(x=>x.classList.toggle("active",x===b));$("timerStatus").textContent="尚未开始";$("startSession").textContent="开始本轮";renderTimer()});
 $("startSession").onclick=()=>{stopTimer();sessionStarted=true;remainingSeconds=sessionMinutes*60;if(sessionMinutes===0){$("timerDisplay").textContent="∞";$("timerStatus").textContent="自由游玩中";$("startSession").textContent="重新开始";return}$("timerStatus").textContent="进行中";$("startSession").textContent="重新计时";renderTimer();timerHandle=setInterval(()=>{remainingSeconds--;renderTimer();if(remainingSeconds<=0){stopTimer();$("timerStatus").textContent="时间到啦";$("startSession").textContent="重新开始";toast("本轮时间到啦，想继续也可以自由游玩 💜")}},1000)};
 
+let challengeSeconds=0,challengeRemaining=0,challengeTimerHandle=null,challengeTimerReady=false;
+function chineseNumber(s){const map={"零":0,"一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};if(/^\\d+$/.test(s))return Number(s);if(s==="十")return 10;if(s.startsWith("十"))return 10+(map[s.slice(1)]||0);if(s.endsWith("十"))return (map[s[0]]||1)*10; if(s.includes("十"))return (map[s[0]]||1)*10+(map[s[2]]||0);return map[s]??0}
+function getChallengeSeconds(t){const m=t.match(/(\\d+|[一二两三四五六七八九十]+)\\s*(小时|分钟|分|秒)/);if(!m)return 0;const n=chineseNumber(m[1]);return n*(m[2]==="小时"?3600:(m[2]==="秒"?1:60))}
+function renderChallengeTimer(){ $("challengeTimerDisplay").textContent=challengeTimerReady?formatTime(challengeRemaining):"--:--"}
+function stopChallengeTimer(){if(challengeTimerHandle){clearInterval(challengeTimerHandle);challengeTimerHandle=null}}
+function prepareChallengeTimer(t){stopChallengeTimer();challengeSeconds=getChallengeSeconds(t);challengeRemaining=challengeSeconds;challengeTimerReady=challengeSeconds>0;$("challengeTimerStatus").textContent=challengeTimerReady?"识别到 "+(challengeSeconds>=60?(challengeSeconds/60)+" 分钟":challengeSeconds+" 秒"):"这道题没有明确时长";$("challengeTimerStart").textContent="开始倒计时";renderChallengeTimer()}
+function startChallengeTimer(){if(!challengeTimerReady){toast("这道题没有可识别的时间要求");return}if(challengeRemaining<=0)challengeRemaining=challengeSeconds;if(challengeTimerHandle){stopChallengeTimer();$("challengeTimerStart").textContent="继续倒计时";$("challengeTimerStatus").textContent="已暂停";return}$("challengeTimerStart").textContent="暂停";$("challengeTimerStatus").textContent="倒计时进行中";challengeTimerHandle=setInterval(()=>{challengeRemaining--;renderChallengeTimer();if(challengeRemaining<=0){stopChallengeTimer();$("challengeTimerStart").textContent="重新开始";$("challengeTimerStatus").textContent="时间到";toast("本题倒计时结束 ⏰")}},1000)}
+$("challengeTimerStart").onclick=startChallengeTimer;
+$("challengeTimerReset").onclick=()=>{stopChallengeTimer();challengeRemaining=challengeSeconds;renderChallengeTimer();$("challengeTimerStart").textContent="开始倒计时";$("challengeTimerStatus").textContent=challengeTimerReady?"已重置":"这道题没有明确时长"};
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function renderStats(){$("roundCount").textContent=rounds;$("doneCount").textContent=done;$("skipCount").textContent=skipped;$("pA").classList.toggle("active",player===0);$("pB").classList.toggle("active",player===1)}
 function pool(){let p=[...bank[level]];if(player===0)p=p.filter(x=>!/(乳夹|主人)/.test(x));return p.filter(x=>!usedChallenges.has(x))}
-function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
+function next(){let p=pool();if(!p.length){toast("本轮这个等级的挑战已抽完，没有重复题目了。可切换等级或重置本轮。");return}current=p[Math.floor(Math.random()*p.length)];usedChallenges.add(current);rounds++;$("task").textContent=current;prepareChallengeTimer(current);$("cardLevel").textContent=names[level];$("cardNo").textContent="CHALLENGE "+String(rounds).padStart(2,"0");renderStats()}
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));$("cardLevel").textContent=names[level];current="";$("task").textContent="等级已切换，点击抽取开始。"});
 function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.nav===v))}
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
 $("pA").onclick=()=>{player=0;renderStats()};$("pB").onclick=()=>{player=1;renderStats()};
-$("draw").onclick=next;$("done").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}done++;player=1-player;renderStats();toast("已完成，轮到另一位啦 💜");current="";$("task").textContent="完成得很棒！轮到另一位玩家抽取。"};
-$("skip").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}skipped++;player=1-player;renderStats();current="";$("task").textContent="已跳过。没有压力，换一张更合适的挑战吧。";toast("已跳过，尊重彼此感受。")};
+$("draw").onclick=next;$("done").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}done++;stopChallengeTimer();player=1-player;renderStats();toast("已完成，轮到另一位啦 💜");current="";$("task").textContent="完成得很棒！轮到另一位玩家抽取。"};
+$("skip").onclick=()=>{if(!current){toast("先抽取一张挑战卡");return}skipped++;stopChallengeTimer();player=1-player;renderStats();current="";$("task").textContent="已跳过。没有压力，换一张更合适的挑战吧。";toast("已跳过，尊重彼此感受。")};
 $("reset").onclick=()=>{if(confirm("重置本轮统计和挑战进度？")){rounds=done=skipped=0;current="";usedChallenges.clear();player=0;stopTimer();sessionStarted=false;remainingSeconds=sessionMinutes*60;$("timerStatus").textContent="尚未开始";$("startSession").textContent="开始本轮";renderTimer();$("task").textContent="点击「抽取挑战」，开启今晚的专属互动。";renderStats();toast("本轮已重置")}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderStats();renderTimer();
